@@ -1,67 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gamepad Data</title>
-    <script>
-      let socket = new WebSocket("ws://192.168.10.103:8000");
-
-      socket.onopen = function (event) {
-        console.log("WebSocket 连接成功！");
-        document.getElementById("status").textContent = "连接成功";
-      };
-
-      socket.onmessage = function (event) {
-        let data = JSON.parse(event.data);
-        document.getElementById(
-          "button-0"
-        ).textContent = `Button 0: ${data.directions[0]}`;
-        document.getElementById(
-          "button-1"
-        ).textContent = `Button 1: ${data.directions[1]}`;
-        document.getElementById(
-          "button-2"
-        ).textContent = `Button 2: ${data.directions[2]}`;
-        document.getElementById(
-          "button-3"
-        ).textContent = `Button 3: ${data.directions[3]}`;
-        document.getElementById(
-          "button-4"
-        ).textContent = `Button 4: ${data.right_buttons[0]}`;
-        document.getElementById(
-          "button-5"
-        ).textContent = `Button 5: ${data.right_buttons[1]}`;
-        document.getElementById(
-          "button-6"
-        ).textContent = `Button 6: ${data.right_buttons[2]}`;
-        document.getElementById(
-          "button-7"
-        ).textContent = `Button 7: ${data.right_buttons[3]}`;
-      };
-
-      socket.onerror = function (error) {
-        console.error("WebSocket 错误:", error);
-      };
-
-      socket.onclose = function (event) {
-        console.log("WebSocket 连接关闭");
-        document.getElementById("status").textContent = "连接关闭";
-      };
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>按键状态 · Raspberry Pi</title>
+    <link rel="stylesheet" href="src/www/style.css" />
+    <script defer src="src/www/connection.js"></script>
+    <script defer src="src/www/buttons.js"></script>
   </head>
   <body>
-    <h1>Gamepad Data</h1>
-    <div id="status">连接中...</div>
-    <div id="data">
-      <p id="button-0">Button 0:</p>
-      <p id="button-1">Button 1:</p>
-      <p id="button-2">Button 2:</p>
-      <p id="button-3">Button 3:</p>
-      <p id="button-4">Button 4:</p>
-      <p id="button-5">Button 5:</p>
-      <p id="button-6">Button 6:</p>
-      <p id="button-7">Button 7:</p>
-    </div>
+    <main class="buttons-page">
+      <header>
+        <div>
+          <p class="brand">Raspberry Pi</p>
+          <h1>按键状态</h1>
+        </div>
+        <a class="link" href="src/www/index.html">查看画面与摇杆 →</a>
+      </header>
+      <section class="panel" id="buttons">
+        <div class="heading">
+          <h2>手柄按键</h2>
+          <span class="status" id="status" role="status">未连接</span>
+        </div>
+        <form class="connection" autocomplete="off" novalidate>
+          <label class="sr-only" for="buttons-address">手柄按键 WebSocket 地址</label>
+          <input id="buttons-address" inputmode="url" spellcheck="false" placeholder="ws://主机:8000" aria-describedby="status" />
+          <button type="submit" aria-label="连接手柄按键">连接</button>
+          <button type="button" class="secondary example" aria-pressed="false" aria-label="手柄按键示例">示例</button>
+        </form>
+        <div id="data">
+          <h3>方向键</h3>
+          <div class="button-grid">
+            <p id="button-0">Button 0 <strong>—</strong></p>
+            <p id="button-1">Button 1 <strong>—</strong></p>
+            <p id="button-2">Button 2 <strong>—</strong></p>
+            <p id="button-3">Button 3 <strong>—</strong></p>
+          </div>
+          <h3>右侧按键</h3>
+          <div class="button-grid">
+            <p id="button-4">Button 4 <strong>—</strong></p>
+            <p id="button-5">Button 5 <strong>—</strong></p>
+            <p id="button-6">Button 6 <strong>—</strong></p>
+            <p id="button-7">Button 7 <strong>—</strong></p>
+          </div>
+        </div>
+        <p class="note">此页接收服务主动推送的按键状态。未连接时，选择“示例”可在本地预览。</p>
+      </section>
+    </main>
   </body>
 </html>

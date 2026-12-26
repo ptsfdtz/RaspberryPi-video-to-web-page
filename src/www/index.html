@@ -1,13 +1,63 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <title>Xbox Controller Data</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>画面与摇杆 · Raspberry Pi</title>
     <link rel="stylesheet" href="style.css" />
+    <script defer src="connection.js"></script>
+    <script defer src="recording.js"></script>
+    <script defer src="script.js"></script>
   </head>
   <body>
-    <div class="container">
-      <svg
+    <main>
+      <header>
+        <div>
+          <p class="brand">Raspberry Pi</p>
+          <h1>画面与摇杆</h1>
+        </div>
+        <p class="note">两个服务可分别连接。选择“示例”可在本地预览。</p>
+      </header>
+      <div class="panels">
+      <section class="panel" id="stream">
+        <div class="heading">
+          <h2>视频画面</h2>
+          <span class="status" id="video-status" role="status">未连接</span>
+        </div>
+        <form class="connection" autocomplete="off" novalidate>
+          <label class="sr-only" for="video-address">视频画面 WebSocket 地址</label>
+          <input id="video-address" inputmode="url" spellcheck="false" placeholder="ws://主机:8000" aria-describedby="video-status" />
+          <button type="submit" aria-label="连接视频画面">连接</button>
+          <button type="button" class="secondary example" aria-pressed="false" aria-label="视频画面示例">示例</button>
+        </form>
+        <div class="screen">
+          <canvas id="video" width="640" height="480" role="img" aria-label="接收的 JPEG 画面"></canvas>
+          <div id="empty"><span aria-hidden="true"></span>等待视频画面</div>
+          <span id="dimensions" hidden></span>
+          <span id="elapsed" hidden></span>
+        </div>
+        <div class="actions">
+          <button id="recordButton" disabled>开始录制</button>
+          <button id="snapshot" class="secondary" disabled>保存当前帧</button>
+          <a id="recordDownload" class="link" hidden download>下载录像</a>
+          <button id="discard" class="secondary" hidden>清除录像</button>
+        </div>
+        <p id="recordStatus" class="note" role="status">收到有效画面后可手动录制或保存当前帧。</p>
+        <p class="note">只录画面，不含声音。切换窗口或断线会停止。每段最长约 5 分钟，达到约 100 MB 也会停止。</p>
+      </section>
+
+      <section class="panel" id="joystick">
+        <div class="heading">
+          <h2>摇杆与肩键</h2>
+          <span class="status" id="joystick-status" role="status">未连接</span>
+        </div>
+        <form class="connection" autocomplete="off" novalidate>
+          <label class="sr-only" for="joystick-address">摇杆与肩键 WebSocket 地址</label>
+          <input id="joystick-address" inputmode="url" spellcheck="false" placeholder="ws://主机:8001" aria-describedby="joystick-status" />
+          <button type="submit" aria-label="连接摇杆与肩键">连接</button>
+          <button type="button" class="secondary example" aria-pressed="false" aria-label="摇杆与肩键示例">示例</button>
+        </form>
+      <svg role="img" aria-label="手柄摇杆和肩键位置"
         width="350"
         viewBox="0 0 441 383"
         fill="none"
@@ -272,11 +322,14 @@
           opacity="0.3"
         ></line>
       </svg>
-      <div class="button-container">
-        <button id="recordButton">开始录制</button>
+        <dl class="readings">
+          <div><dt>左摇杆 · X / Y</dt><dd id="left-value">—</dd></div>
+          <div><dt>右摇杆 · X / Y</dt><dd id="right-value">—</dd></div>
+          <div><dt>L1 / R1</dt><dd id="shoulders">—</dd></div>
+          <div><dt>L2 / R2</dt><dd id="triggers">—</dd></div>
+        </dl>
+      </section>
       </div>
-      <img class="video" id="video" width="640" height="480" />
-    </div>
-    <script src="script.js"></script>
+    </main>
   </body>
 </html>
